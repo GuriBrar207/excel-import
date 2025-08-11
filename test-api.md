@@ -50,13 +50,27 @@
 {
   "name": "Updated Name",
   "email": "newemail@example.com",
+  "contact_no": "+1234567890",
+  "location": "New York, USA",
+  "department": "Engineering",
+  "job_position": "Senior Developer",
+  "bio": "Experienced software developer with 5+ years of experience"
+}
+```
+
+### 6. Change Password (Protected)
+**PUT** `/api/auth/change-password`
+**Headers:** `Authorization: Bearer your_jwt_token`
+
+```json
+{
   "currentPassword": "password123",
   "newPassword": "newpassword123",
   "confirmPassword": "newpassword123"
 }
 ```
 
-### 6. Logout (Protected)
+### 7. Logout (Protected)
 **POST** `/api/auth/logout`
 **Headers:** `Authorization: Bearer your_jwt_token`
 
@@ -88,5 +102,13 @@ curl -X POST http://localhost:3000/api/auth/forgot-password \
 curl -X PUT http://localhost:3000/api/auth/profile \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{"name":"Updated Name"}'
+  -d '{"name":"Updated Name","contact_no":"+1234567890","location":"New York","department":"Engineering","job_position":"Senior Developer","bio":"Experienced developer"}'
+```
+
+### Change Password (replace YOUR_TOKEN):
+```bash
+curl -X PUT http://localhost:3000/api/auth/change-password \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"currentPassword":"password123","newPassword":"newpassword123","confirmPassword":"newpassword123"}'
 ``` 

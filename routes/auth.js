@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { signup, signin, forgotPassword, resetPassword, updateProfile, logout } = require('../controllers/authController');
+const { signup, signin, forgotPassword, resetPassword, updateProfile, changePassword, logout } = require('../controllers/authController');
 const { authenticate } = require('../middleware/authMiddleware');
 
 // Sign up
@@ -13,6 +13,8 @@ router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 // Update profile (protected)
 router.put('/profile', authenticate, updateProfile);
+// Change password (protected)
+router.put('/change-password', authenticate, changePassword);
 // Logout
 router.post('/logout', authenticate, logout);
 

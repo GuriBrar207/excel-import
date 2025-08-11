@@ -17,6 +17,26 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  contact_no: {
+    type: String,
+    trim: true,
+  },
+  location: {
+    type: String,
+    trim: true,
+  },
+  department: {
+    type: String,
+    trim: true,
+  },
+  job_position: {
+    type: String,
+    trim: true,
+  },
+  bio: {
+    type: String,
+    trim: true,
+  },
   resetToken: {
     type: String,
     default: null,

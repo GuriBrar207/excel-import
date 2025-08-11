@@ -14,6 +14,31 @@
 | EMP001 | John | 09:00 | 17:00 | morning |
 | EMP002 | Jane | 14:00 | 22:00 | evening |
 
+**Response:**
+```json
+{
+  "message": "Employee file uploaded successfully",
+  "filename": "employeeFile-1234567890.xlsx",
+  "data": [
+    {
+      "emp id": "EMP001",
+      "name": "John",
+      "in time": "09:00",
+      "out time": "17:00",
+      "shift": "morning"
+    },
+    {
+      "emp id": "EMP002",
+      "name": "Jane",
+      "in time": "14:00",
+      "out time": "22:00",
+      "shift": "evening"
+    }
+  ],
+  "rowCount": 2
+}
+```
+
 ### 2. Upload Manager File
 **POST** `/api/excel/upload-manager`
 - **Content-Type:** `multipart/form-data`
@@ -25,6 +50,25 @@
 |--------|-------------|
 | EMP001 | Manager A |
 | EMP002 | Manager B |
+
+**Response:**
+```json
+{
+  "message": "Manager file uploaded successfully",
+  "filename": "managerFile-1234567890.xlsx",
+  "data": [
+    {
+      "emp id": "EMP001",
+      "manager name": "Manager A"
+    },
+    {
+      "emp id": "EMP002",
+      "manager name": "Manager B"
+    }
+  ],
+  "rowCount": 2
+}
+```
 
 ### 3. Process Data
 **POST** `/api/excel/process-data`
@@ -93,6 +137,11 @@ formData.append('employeeFile', file);
 fetch('/api/excel/upload-employee', {
   method: 'POST',
   body: formData
+})
+.then(response => response.json())
+.then(data => {
+  console.log('Uploaded data:', data.data);
+  console.log('Row count:', data.rowCount);
 });
 
 // Upload manager file
@@ -101,6 +150,11 @@ formData.append('managerFile', file);
 fetch('/api/excel/upload-manager', {
   method: 'POST',
   body: formData
+})
+.then(response => response.json())
+.then(data => {
+  console.log('Uploaded data:', data.data);
+  console.log('Row count:', data.rowCount);
 });
 ```
 

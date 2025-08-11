@@ -40,7 +40,18 @@ exports.signin = async (req, res) => {
       return res.status(400).json({ message: 'Invalid credentials' });
     }
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
-    res.json({ token, user: { name: user.name, email: user.email } });
+    res.json({ 
+      token, 
+      user: { 
+        name: user.name, 
+        email: user.email,
+        contact_no: user.contact_no,
+        location: user.location,
+        department: user.department,
+        job_position: user.job_position,
+        bio: user.bio
+      } 
+    });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
@@ -112,7 +123,7 @@ exports.resetPassword = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, email, currentPassword, newPassword, confirmPassword } = req.body;
+    const { name, email, contact_no, location, department, job_position, bio } = req.body;
     const updates = {};
     
     // Get current user
@@ -135,21 +146,29 @@ exports.updateProfile = async (req, res) => {
       updates.email = email;
     }
     
-    // Update password
-    if (newPassword) {
-      if (!currentPassword) {
-        return res.status(400).json({ message: 'Current password is required' });
-      }
-      if (newPassword !== confirmPassword) {
-        return res.status(400).json({ message: 'New passwords do not match' });
-      }
-      
-      const isMatch = await bcrypt.compare(currentPassword, user.password);
-      if (!isMatch) {
-        return res.status(400).json({ message: 'Current password is incorrect' });
-      }
-      
-      updates.password = await bcrypt.hash(newPassword, 10);
+    // Update contact_no
+    if (contact_no !== undefined) {
+      updates.contact_no = contact_no;
+    }
+    
+    // Update location
+    if (location !== undefined) {
+      updates.location = location;
+    }
+    
+    // Update department
+    if (department !== undefined) {
+      updates.department = department;
+    }
+    
+    // Update job_position
+    if (job_position !== undefined) {
+      updates.job_position = job_position;
+    }
+    
+    // Update bio
+    if (bio !== undefined) {
+      updates.bio = bio;
     }
     
     // Apply updates
@@ -163,9 +182,48 @@ exports.updateProfile = async (req, res) => {
       message: 'Profile updated successfully',
       user: { 
         name: updatedUser.name, 
-        email: updatedUser.email 
+        email: updatedUser.email,
+        contact_no: updatedUser.contact_no,
+        location: updatedUser.location,
+        department: updatedUser.department,
+        job_position: updatedUser.job_position,
+        bio: updatedUser.bio
       } 
     });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+};
+
+exports.changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword, confirmPassword } = req.body;
+    
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+    
+    if (newPassword !== confirmPassword) {
+      return res.status(400).json({ message: 'New passwords do not match' });
+    }
+    
+    // Get current user
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    
+    // Verify current password
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: 'Current password is incorrect' });
+    }
+    
+    // Update password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await User.findByIdAndUpdate(req.user.userId, { password: hashedPassword });
+    
+    res.json({ message: 'Password changed successfully' });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
   }
